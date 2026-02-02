@@ -1,0 +1,32 @@
+[
+    {
+      "id": 1,
+      "name": "Minimalist Wooden Chair",
+      "description": "Simple wooden chair suitable for dining room",
+      "price": 750000,
+      "stock": 10,
+      "imgUrl": "https://example.com/chair.jpg",
+      "CategoryId": 1,
+      "UserId": 2
+    },
+    {
+      "id": 2,
+      "name": "Modern Dining Table",
+      "description": "Modern table made from solid wood",
+      "price": 2500000,
+      "stock": 5,
+      "imgUrl": "https://example.com/table.jpg",
+      "CategoryId": 2,
+      "UserId": 2
+    },
+    {
+      "id": 3,
+      "name": "Comfort Sofa",
+      "description": "Comfortable sofa for living room",
+      "price": 4500000,
+      "stock": 3,
+      "imgUrl": "https://example.com/sofa.jpg",
+      "CategoryId": 3,
+      "UserId": 2
+    }
+  ]

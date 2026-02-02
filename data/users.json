@@ -1,0 +1,20 @@
+[
+    {
+      "id": 1,
+      "username": "john_doe",
+      "email": "john@mail.com",
+      "password": "password123",
+      "role": "Customer",
+      "phoneNumber": "081234567890",
+      "address": "Jl. Merdeka No. 1, Jakarta"
+    },
+    {
+      "id": 2,
+      "username": "admin_furniture",
+      "email": "admin@mail.com",
+      "password": "admin123",
+      "role": "Staff",
+      "phoneNumber": "089876543210",
+      "address": "Jl. Sudirman No. 99, Bandung"
+    }
+  ]
