@@ -3,9 +3,16 @@ const { signToken } = require('../helpers/jwt');
 const {User} = require('../models');
 
 class UserController {
-    static async register(req, res) {
+    static async register(req, res, next) {
         try {
             const {username, email, password} = req.body;
+            if (!username || !email || !password) {
+                throw {
+                    name: 'Bad Request',
+                    statusCode: 400,
+                    message: 'Username, email, and password are required'
+                };
+            };
             const user = await User.create({username, email, password});
 
             res.status(201).json({
@@ -18,28 +25,21 @@ class UserController {
                 }
             });
         } catch (error) {
-            let status = 500;
-            let message = 'Internal server error';
-
-            if (error.name === 'SequelizeValidationError' || error.name === 'SequelizeUniqueConstraintError') {
-                status = 400;
-                message = error.errors[0].message;
-            };
-
-            if (error.name === 'SequelizeDatabaseError') {
-                status = 400;
-                message = 'Invalid input';
-            };
-
-            res.status(status).json({message});
+            next(error);
         }
     }
 
-    static async login(req, res) {
+    static async login(req, res, next) {
         try {
             const {email, password} = req.body;
 
-            if (!email || !password) throw {name: 'BadRequest'};
+            if (!email || !password) {
+                throw {
+                    name: 'Bad Request',
+                    statusCode: 400,
+                    message: 'Email and password are required'
+                };
+            };
 
             const user = await User.findOne({
                 where: {
@@ -47,9 +47,21 @@ class UserController {
                 }
             });
 
-            if (!user) throw {name: 'LoginError'};
+            if (!user) {
+                throw {
+                    name: 'Login Error',
+                    statusCode: 401,
+                    message: 'User not found'
+                };
+            };
 
-            if (!comparePassword(password, user.password)) throw {name: 'LoginError'};
+            if (!comparePassword(password, user.password)) {
+                throw {
+                    name: 'Bad Request',
+                    statusCode: 401,
+                    message: 'Invalid email/password'
+                };
+            };
 
             const payload = {
                 id: user.id,
@@ -62,20 +74,7 @@ class UserController {
                 access_token
             })
         } catch (error) {
-            let status = 500;
-            let message = 'Internal server error';
-
-            if (error.name === 'BadRequest') {
-                status = 400;
-                message = 'Invalid input';
-            };
-
-            if (error.name === 'LoginError') {
-                status = 401;
-                message = 'Invalid email/password';
-            };
-
-            res.status(status).json({message});
+            next(error);
         }
     }
 }

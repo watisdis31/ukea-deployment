@@ -5,4 +5,12 @@ const signToken = (payload) => {
     return jwt.sign(payload, secretKey)
 };
 
-module.exports = {signToken};
+const verifyToken = (token) => {
+    try {
+        return jwt.verify(token, secretKey);
+    } catch (error) {
+        return null;
+    }
+}
+
+module.exports = {signToken, verifyToken};

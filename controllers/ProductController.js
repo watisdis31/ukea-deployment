@@ -1,34 +1,20 @@
 const {Product, User, Category} = require('../models');
 
 class ProductController {
-    static async create(req, res) {
+    static async create(req, res, next) {
         try {
-            const {name, description, price, stock, imgUrl, CategoryId, UserId} = req.body;
+            const {name, description, price, stock, imgUrl, CategoryId} = req.body;
 
-            const product = await Product.create({name, description, price, stock, imgUrl, CategoryId, UserId});
+            const product = await Product.create({name, description, price, stock, imgUrl, CategoryId, UserId: req.user.id});
+            console.log(product)
 
             res.status(201).json({message: `Created new product: ${product.name}`, product});
         } catch (error) {
-            let message = 'Internal server error';
-            let status = 500;
-
-            if (error.name === 'SequelizeValidationError' || error.name === 'SequelizeUniqueConstraintError') {
-                status = 400;
-                message = error.errors[0].message;
-            }
-
-            if (error.name === 'SequelizeDatabaseError') {
-                status = 400;
-                message = 'Invalid input'
-            }
-
-            res.status(status).json({
-                message
-            });
+            next(error);
         }
     }
 
-    static async findAll(req, res) {
+    static async findAll(req, res, next) {
         try {
             const product = await Product.findAll({
                 include: [
@@ -41,21 +27,22 @@ class ProductController {
             });
             res.status(200).json({message: 'Succeed reading products', product});
         } catch (error) {
-            let message = 'Internal server error';
-            let status = 500;
-
-            res.status(status).json({
-                message
-            });
+            next(error);
         }
     }
 
-    static async update(req, res) {
+    static async update(req, res, next) {
         try {
             const {id} = req.params
             const product = await Product.findByPk(id)
 
-            if (!product) throw {name: 'NotFound'};
+            if (!product) {
+                throw {
+                    name: 'Not Found',
+                    statusCode: 404,
+                    message: 'Data not found'
+                };
+            };
 
             const {name, description, price, stock, imgUrl, CategoryId, UserId} = req.body;
 
@@ -63,36 +50,22 @@ class ProductController {
 
             res.status(200).json({message: 'Product updated', data: product});
         } catch (error) {
-            let message = 'Internal server error';
-            let status = 500;
-
-            if (error.name === 'SequelizeValidationError' || error.name === 'SequelizeUniqueConstraintError') {
-                status = 400;
-                message = error.errors[0].message;
-            }
-
-            if (error.name === 'SequelizeDatabaseError') {
-                status = 400;
-                message = 'Invalid input'
-            }
-
-            if (error.name === 'NotFound') {
-                status = 404;
-                message = 'Data not found';
-            }
-
-            res.status(status).json({
-                message
-            });
+            next(error);
         }
     }
 
-    static async delete(req, res) {
+    static async delete(req, res, next) {
         try {
             const {id} = req.params
             const product = await Product.findByPk(id)
 
-            if (!product) throw {name: 'NotFound'};
+            if (!product) {
+                throw {
+                    name: 'Not Found',
+                    statusCode: 404,
+                    message: 'Data not found'
+                };
+            };
 
             await product.destroy();
 
@@ -101,43 +74,29 @@ class ProductController {
                 data: product
             });
         } catch (error) {
-            let message = 'Internal server error';
-            let status = 500;
-
-            if (error.name === 'NotFound') {
-                status = 404;
-                message = 'Data not found';
-            }
-
-            res.status(status).json({
-                message
-            });
+            next(error);
         }
     }
 
-    static async findById(req, res) {
+    static async findById(req, res, next) {
         try {
             const {id} = req.params
             const product = await Product.findByPk(id)
 
-            if (!product) throw {name: 'NotFound'};
+            if (!product) {
+                throw {
+                    name: 'Not Found',
+                    statusCode: 404,
+                    message: 'Data not found'
+                };
+            };
 
             res.status(200).json({
                 message: 'Succeed reading product',
                 data: product
             });
         } catch (error) {
-            let message = 'Internal server error';
-            let status = 500;
-
-            if (error.name === 'NotFound') {
-                status = 404;
-                message = 'Data not found';
-            }
-
-            res.status(status).json({
-                message
-            });
+            next(error);
         }
     }
 }

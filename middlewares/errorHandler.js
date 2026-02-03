@@ -1,0 +1,27 @@
+function errorHandler(err, req, res, next) {
+    switch (err.name) {
+        case 'Bad Request':
+        case 'Unauthorized':
+        case 'Forbidden':
+        case 'Not Found': {
+            res.status(err.statusCode).json({message: err.message})
+            break;
+        }
+
+        case 'SequelizeValidationError':
+        case 'SequelizeUniqueConstraintError': {
+            res.status(400).json({message: err.errors.map(error => {return error.message})})
+            break;
+        }
+
+        case 'SequelizeDatabaseError': {
+            res.status(400).json({message: 'Invalid input'})
+            break;
+        }
+    
+        default:
+            res.status(500).json({message: 'Internal Server Error'});
+    }
+}
+
+module.exports = errorHandler;

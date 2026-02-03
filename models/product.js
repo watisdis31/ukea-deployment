@@ -53,6 +53,10 @@ module.exports = (sequelize, DataTypes) => {
         },
         notNull: {
           msg: 'Price required!'
+        },
+        min: {
+          args: 15000,
+          msg: 'Minimum price is 15k rupiah'
         }
       }
     },

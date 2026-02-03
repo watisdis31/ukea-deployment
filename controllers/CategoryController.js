@@ -1,7 +1,7 @@
 const {Category} = require('../models');
 
 class CategoryController {
-    static async create(req, res) {
+    static async create(req, res, next) {
         try {
             const {name} = req.body;
             const category = await Category.create({name});
@@ -10,93 +10,57 @@ class CategoryController {
                 message: `Created new category: ${category.name}`, category
             })
         } catch (error) {
-            let status = 500;
-            let message = 'Internal server error';
-
-            if (error.name === 'SequelizeValidationError' || error.name === 'SequelizeUniqueConstraintError') {
-                status = 400;
-                message = error.errors[0].message;
-            };
-
-            if (error.name === 'SequelizeDatabaseError') {
-                status = 400;
-                message = 'Invalid input';
-            };
-
-            res.status(status).json({message});
+            next(error);
         }
     }
-    static async findAll(req, res) {
+    static async findAll(req, res, next) {
         try {
             const categories = await Category.findAll()
             res.status(200).json({message: 'Succeed reading categories', categories});
         } catch (error) {
-            let message = 'Internal server error';
-            let status = 500;
-
-            res.status(status).json({
-                message
-            });
+            next(error);
         }
     }
-    static async update(req, res) {
+    static async update(req, res, next) {
         try {
             const {id} = req.params;
             const {name} = req.body;
 
             const category = await Category.findByPk(id);
 
-            if (!category) throw {name: 'NotFound'};
+            if (!category) {
+                throw {
+                    name: 'Not Found',
+                    statusCode: 404,
+                    message: 'Data not found'
+                };
+            };
 
             await category.update({name});
 
             res.status(200).json({message: `Updated category ${category.name}`, category});
         } catch (error) {
-            let message = 'Internal server error';
-            let status = 500;
-
-            if (error.name === 'SequelizeValidationError' || error.name === 'SequelizeUniqueConstraintError') {
-                status = 400;
-                message = error.errors[0].message;
-            }
-
-            if (error.name === 'SequelizeDatabaseError') {
-                status = 400;
-                message = 'Invalid input'
-            }
-
-            if (error.name === 'NotFound') {
-                status = 404;
-                message = 'Data not found';
-            }
-
-            res.status(status).json({
-                message
-            });
+            next(error);
         }
     }
-    static async delete(req, res) {
+    static async delete(req, res, next) {
         try {
             const {id} = req.params;
             const category = await Category.findByPk(id);
 
-            if (!category) throw {name: 'NotFound'};
+            if (!category) {
+                throw {
+                    name: 'Not Found',
+                    statusCode: 404,
+                    message: 'Data not found'
+                };
+            };
 
             await category.destroy();
 
             res.status(200).json({message: 'Success delete category', category});
         } catch (error) {
-            let message = 'Internal server error';
-            let status = 500;
-
-            if (error.name === 'NotFound') {
-                status = 404;
-                message = 'Data not found';
-            }
-
-            res.status(status).json({
-                message
-            });
+            next(error);
         }
     }
 }
