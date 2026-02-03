@@ -1,4 +1,6 @@
+const client = require('../helpers/uploadcare');
 const {Product, User, Category} = require('../models');
+
 
 class ProductController {
     static async create(req, res, next) {
@@ -22,6 +24,19 @@ class ProductController {
                         model: User,
                         attributes: {exclude: ['password']}
                     },
+                Category
+            ]
+            });
+            res.status(200).json({message: 'Succeed reading products', product});
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    static async findAllPub(req, res, next) {
+        try {
+            const product = await Product.findAll({
+                include: [
                 Category
             ]
             });
@@ -97,6 +112,50 @@ class ProductController {
             });
         } catch (error) {
             next(error);
+        }
+    }
+
+    static async findByIdPub(req, res, next) {
+        try {
+            const {id} = req.params
+            const product = await Product.findByPk(id)
+
+            if (!product) {
+                throw {
+                    name: 'Not Found',
+                    statusCode: 404,
+                    message: 'Data not found'
+                };
+            };
+
+            res.status(200).json({
+                message: 'Succeed reading product',
+                data: product
+            });
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    static async uploadImg(req, res, next) {
+        try {
+            const {id} = req.params;
+            const result = await client.uploadFile(req.file.buffer, {
+                fileName: req.file.originalname,
+                contentType: req.file.mimetype
+            });
+            
+            const imgUrl = result.cdnUrl;
+            const foundProduct = await Product.findByPk(id);
+
+            await foundProduct.update({
+                imgUrl: imgUrl
+            });
+
+
+            res.status(200).json({message: 'Success', data: foundProduct});
+        } catch (error) {
+            next(error)
         }
     }
 }

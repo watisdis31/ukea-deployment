@@ -19,9 +19,11 @@
   },
   "homepage": "https://github.com/H8-FSJS-P2S6/gc01-watisdis31#readme",
   "dependencies": {
+    "@uploadcare/upload-client": "^6.18.4",
     "bcryptjs": "^3.0.3",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
+    "multer": "^2.0.2",
     "pg": "^8.18.0",
     "sequelize": "^6.37.7"
   },
