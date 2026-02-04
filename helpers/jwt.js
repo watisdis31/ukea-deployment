@@ -9,7 +9,11 @@ const verifyToken = (token) => {
     try {
         return jwt.verify(token, secretKey);
     } catch (error) {
-        return null;
+        throw {
+            name: 'Unauthorized',
+            statusCode: 401,
+            message: 'Invalid token'
+        }
     }
 }
 

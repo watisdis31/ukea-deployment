@@ -65,7 +65,8 @@ class UserController {
 
             const payload = {
                 id: user.id,
-                email: user.email
+                email: user.email,
+                role: user.role
             };
 
             const access_token = signToken(payload);

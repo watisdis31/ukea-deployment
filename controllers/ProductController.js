@@ -1,6 +1,10 @@
 const client = require('../helpers/uploadcare');
 const {Product, User, Category} = require('../models');
-
+const {fileInfo, UploadcareSimpleAuthSchema} = require('@uploadcare/rest-client')
+const uploadcareSimpleAuthSchema = new UploadcareSimpleAuthSchema({
+  publicKey: process.env.publicKey,
+  secretKey: process.env.secretKey
+});
 
 class ProductController {
     static async create(req, res, next) {
@@ -144,8 +148,14 @@ class ProductController {
                 fileName: req.file.originalname,
                 contentType: req.file.mimetype
             });
+
+            const data = await fileInfo({
+                uuid: result.uuid
+            }, {
+                authSchema: uploadcareSimpleAuthSchema
+            })
             
-            const imgUrl = result.cdnUrl;
+            const imgUrl = data.originalFileUrl;
             const foundProduct = await Product.findByPk(id);
 
             await foundProduct.update({

@@ -45,6 +45,9 @@ module.exports = (sequelize, DataTypes) => {
         },
         notEmpty: {
           msg: 'Email required!'
+        },
+        isEmail: {
+          msg: 'Invalid email format'
         }
       }
     },

@@ -1,5 +1,6 @@
 function errorHandler(err, req, res, next) {
     switch (err.name) {
+        case 'Login Error':
         case 'Bad Request':
         case 'Unauthorized':
         case 'Forbidden':
@@ -10,7 +11,7 @@ function errorHandler(err, req, res, next) {
 
         case 'SequelizeValidationError':
         case 'SequelizeUniqueConstraintError': {
-            res.status(400).json({message: err.errors.map(error => {return error.message})})
+            res.status(400).json({message: err.errors[0].message})
             break;
         }
 
