@@ -44,7 +44,7 @@ afterAll(async () => {
     });
 });
 
-describe('POST /login', () => {
+describe('POST /users/login', () => {
     test('success login admin', async () => {
         const data = {
             email: 'iamadmin@mail.com',
@@ -91,10 +91,10 @@ describe('POST /login', () => {
         expect(response.body).toHaveProperty('message', expect.any(String));
     });
 
-    test('wrong password', async () => {
+    test('invalid password', async () => {
         const data = {
             email: 'iamadmin@mail.com',
-            password: 'wrong'
+            password: 'nottherightpassword'
         };
 
         const response = await request(app).post('/users/login').send(data);
@@ -105,7 +105,7 @@ describe('POST /login', () => {
 });
 
 describe('POST /users/register', () => {
-    test ('success and staff', async () => {
+    test ('success registered and staff as default role', async () => {
         const data = {
             username: 'newstaff',
             email: 'newstaff@mail.com',

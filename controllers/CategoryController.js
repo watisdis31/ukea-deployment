@@ -26,6 +26,14 @@ class CategoryController {
             const {id} = req.params;
             const {name} = req.body;
 
+            if (!name || name.trim() === '') {
+                throw {
+                    name: 'Bad Request',
+                    statusCode: 400,
+                    message: 'Name is required'
+                }
+            }
+
             const category = await Category.findByPk(id);
 
             if (!category) {

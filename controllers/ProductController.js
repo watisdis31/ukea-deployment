@@ -5,6 +5,7 @@ const uploadcareSimpleAuthSchema = new UploadcareSimpleAuthSchema({
   publicKey: process.env.publicKey,
   secretKey: process.env.secretKey
 });
+const{Op} = require('sequelize');
 
 class ProductController {
     static async create(req, res, next) {
@@ -39,12 +40,22 @@ class ProductController {
 
     static async findAllPub(req, res, next) {
         try {
-            const product = await Product.findAll({
-                include: [
-                Category
-            ]
+            const {search, sort, filter, page = 1, limit = 10} = req.query;
+
+            const where = {};
+            if (search) where.name = { [Op.iLike]: `%${search}%` };
+
+            if (filter) where.CategoryId = filter;
+
+            const products = await Product.findAll({
+                where,
+                include: [Category],
+                order: [['createdAt', sort === 'DESC' ? 'DESC' : 'ASC']],
+                limit: +limit,
+                offset: (+page - 1) * +limit
             });
-            res.status(200).json({message: 'Succeed reading products', product});
+
+            res.status(200).json({message: 'Succeed reading products', product: products});
         } catch (error) {
             next(error);
         }
@@ -122,7 +133,9 @@ class ProductController {
     static async findByIdPub(req, res, next) {
         try {
             const {id} = req.params
-            const product = await Product.findByPk(id)
+            const product = await Product.findByPk(id, {
+                include: [Category]
+            });
 
             if (!product) {
                 throw {
@@ -144,6 +157,25 @@ class ProductController {
     static async uploadImg(req, res, next) {
         try {
             const {id} = req.params;
+
+            if (!req.file) {
+                throw {
+                    name: 'Bad Request',
+                    statusCode: 400,
+                    message: 'Image is required'
+                }
+            }
+
+            const foundProduct = await Product.findByPk(id);
+
+            if (!foundProduct) {
+                throw {
+                    name: 'Not Found',
+                    statusCode: 404,
+                    message: 'Product not found'
+                };
+            }
+
             const result = await client.uploadFile(req.file.buffer, {
                 fileName: req.file.originalname,
                 contentType: req.file.mimetype
@@ -156,7 +188,6 @@ class ProductController {
             })
             
             const imgUrl = data.originalFileUrl;
-            const foundProduct = await Product.findByPk(id);
 
             await foundProduct.update({
                 imgUrl: imgUrl
